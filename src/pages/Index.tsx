@@ -1,9 +1,13 @@
+import { lazy } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ProductGrid } from "@/components/ProductGrid";
 import { Reviews } from "@/components/Reviews";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, Sparkles, Heart, Shield } from "lucide-react";
+import { ArrowRight, Sparkles, Heart, Shield, Hand } from "lucide-react";
+import Scene3DSlot from "@/components/three/Scene3DSlot";
+import TiltCard from "@/components/TiltCard";
+import { hasWebGL } from "@/hooks/use3DSupport";
 import heroBg from "@/assets/hero-bg.jpg";
 import heroVideo from "@/assets/hero-video.mp4";
 import collectionLingerie from "@/assets/collection-lingerie.jpg";
@@ -20,6 +24,11 @@ import thiouraye5 from "@/assets/thiouraye-5.jpg";
 import binBin1 from "@/assets/bin-bin-1.jpg";
 import binBin2 from "@/assets/bin-bin-2.jpg";
 import binBin3 from "@/assets/bin-bin-3.jpg";
+
+// Scènes 3D chargées à la demande : la page s'affiche sans les attendre.
+const SilkHeroScene = lazy(() => import("@/components/three/SilkHeroScene"));
+const BeadsScene = lazy(() => import("@/components/three/BeadsScene"));
+const IncenseSmoke = lazy(() => import("@/components/three/IncenseSmoke"));
 
 const fadeUp = {
   hidden: { opacity: 0, y: 40 },
@@ -63,6 +72,7 @@ const Index = () => {
         </motion.div>
         <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/20 to-background" />
         <div className="absolute inset-0 bg-gradient-to-r from-background/60 via-transparent to-background/60" />
+        <Scene3DSlot component={SilkHeroScene} className="pointer-events-none absolute inset-0" mountMargin="0px" />
 
         <motion.div
           style={{ opacity: heroOpacity }}
@@ -155,6 +165,7 @@ const Index = () => {
           >
             {collections.map((cat, i) => (
               <motion.div key={cat.title} variants={fadeUp} transition={{ duration: 0.7 }}>
+                <TiltCard max={8}>
                 <Link
                   to="/boutique"
                   className="group relative block h-[500px] md:h-[600px] overflow-hidden"
@@ -177,6 +188,7 @@ const Index = () => {
                     </div>
                   </div>
                 </Link>
+                </TiltCard>
               </motion.div>
             ))}
           </motion.div>
@@ -204,8 +216,9 @@ const Index = () => {
       </section>
 
       {/* Thiouraye section */}
-      <section className="py-24 md:py-32">
-        <div className="container">
+      <section className="relative py-24 md:py-32">
+        <Scene3DSlot component={IncenseSmoke} className="pointer-events-none absolute inset-x-0 top-0 h-[460px] md:h-[520px]" />
+        <div className="container relative">
           <motion.div
             initial="hidden"
             whileInView="visible"
@@ -288,6 +301,16 @@ const Index = () => {
               Les perles tour de taille authentiques. Un accessoire intemporel qui célèbre la beauté et la tradition sénégalaise.
             </motion.p>
           </motion.div>
+
+          {hasWebGL() && (
+            <div className="relative -mt-6 mb-10">
+              <div aria-hidden className="absolute inset-x-0 top-1/2 mx-auto h-48 max-w-2xl -translate-y-1/2 rounded-[100%] bg-primary/10 blur-3xl" />
+              <Scene3DSlot component={BeadsScene} className="relative h-[320px] md:h-[440px]" />
+              <p className="mt-2 flex items-center justify-center gap-2 font-body text-xs uppercase tracking-[0.25em] text-muted-foreground">
+                <Hand className="h-4 w-4 text-primary/70" /> Faites tourner les perles
+              </p>
+            </div>
+          )}
 
           <motion.div
             initial="hidden"
